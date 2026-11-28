@@ -1,0 +1,21 @@
+{
+  "name": "webhook-signature-service",
+  "version": "1.0.0",
+  "description": "Serviço de webhook com validação de assinatura HMAC-SHA256.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaduSantoss/webhook-signature-service.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MaduSantoss/webhook-signature-service/issues"
+  },
+  "homepage": "https://github.com/MaduSantoss/webhook-signature-service#readme"
+}
