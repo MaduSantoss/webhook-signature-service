@@ -1,13 +1,17 @@
 const crypto = require('crypto');
 
-function gerarAssinatura(corpo, segredo) {
-    return crypto.createHmac('sha256', segredo).update(corpo).digest('hex');
+function gerarAssinatura(conteudo, segredo) {
+    return crypto.createHmac('sha256', segredo).update(conteudo).digest('hex');
 }
 
-function assinaturaValida(corpo, assinaturaRecebida, segredo) {
+function montarConteudoAssinado(timestamp, corpo) {
+    return Buffer.concat([Buffer.from(`${timestamp}.`), Buffer.from(corpo)]);
+}
+
+function assinaturaValida(conteudo, assinaturaRecebida, segredo) {
     if (!assinaturaRecebida) return false;
 
-    const esperada = Buffer.from(gerarAssinatura(corpo, segredo), 'utf8');
+    const esperada = Buffer.from(gerarAssinatura(conteudo, segredo), 'utf8');
     const recebida = Buffer.from(assinaturaRecebida, 'utf8');
 
     if (esperada.length !== recebida.length) return false;
@@ -15,4 +19,12 @@ function assinaturaValida(corpo, assinaturaRecebida, segredo) {
     return crypto.timingSafeEqual(esperada, recebida);
 }
 
-module.exports = { gerarAssinatura, assinaturaValida };
+function timestampRecente(timestamp, toleranciaSegundos) {
+    const enviadoEm = Number(timestamp);
+    if (!Number.isInteger(enviadoEm)) return false;
+
+    const agora = Math.floor(Date.now() / 1000);
+    return Math.abs(agora - enviadoEm) <= toleranciaSegundos;
+}
+
+module.exports = { gerarAssinatura, montarConteudoAssinado, assinaturaValida, timestampRecente };
