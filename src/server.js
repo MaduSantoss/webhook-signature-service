@@ -11,6 +11,8 @@ const PORTA = 3000;
 const SEGREDO = process.env.WEBHOOK_SECRET;
 const TOLERANCIA_SEGUNDOS = 300;
 
+const eventosProcessados = new Set();
+
 if (!SEGREDO) {
   console.error('Erro: defina WEBHOOK_SECRET no arquivo .env');
   process.exit(1);
@@ -42,7 +44,17 @@ app.post('/webhook', express.raw({ type: 'application/json' }), (req, res) => {
     return res.status(400).send('JSON inválido');
   }
 
-  console.log('✅ Webhook autêntico:', evento);
+  if (!evento || !evento.id) {
+    return res.status(400).send('Evento sem id');
+  }
+
+  if (eventosProcessados.has(evento.id)) {
+    console.log('⚠️  Evento duplicado ignorado:', evento.id);
+    return res.status(200).send('Já processado');
+  }
+
+  eventosProcessados.add(evento.id);
+  console.log('✅ Webhook autêntico processado:', evento);
   res.status(200).send('Recebido');
 });
 
