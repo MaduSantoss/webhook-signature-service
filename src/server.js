@@ -1,62 +1,77 @@
 require('dotenv').config({ quiet: true });
 const express = require('express');
-const {
-  montarConteudoAssinado,
-  assinaturaValida,
-  timestampRecente,
-} = require('./assinatura');
+
+const provedores = [
+  require('./provedores/proprio'),
+  require('./provedores/github'),
+  require('./provedores/stripe'),
+  require('./provedores/hotmart'),
+];
 
 const app = express();
 const PORTA = 3000;
-const SEGREDO = process.env.WEBHOOK_SECRET;
-const TOLERANCIA_SEGUNDOS = 300;
 
+// Guarda os eventos já processados, no formato "provedor:id"
 const eventosProcessados = new Set();
 
-if (!SEGREDO) {
-  console.error('Erro: defina WEBHOOK_SECRET no arquivo .env');
-  process.exit(1);
+// Se faltar alguma chave no .env, o servidor nem liga
+for (const provedor of provedores) {
+  if (!process.env[provedor.variavelSegredo]) {
+    console.error(`Erro: defina ${provedor.variavelSegredo} no arquivo .env`);
+    process.exit(1);
+  }
 }
 
-app.post('/webhook', express.raw({ type: 'application/json' }), (req, res) => {
-  if (!Buffer.isBuffer(req.body)) {
-    return res.status(400).send('Corpo inválido');
-  }
+// Cria a rota de um provedor. A lógica é a mesma para todos:
+// validar -> ler o JSON -> checar duplicado -> processar
+function criarRota(provedor) {
+  const segredo = process.env[provedor.variavelSegredo];
 
-  const assinatura = req.get('x-signature');
-  const timestamp = req.get('x-timestamp');
+  return (req, res) => {
+    if (!Buffer.isBuffer(req.body)) {
+      return res.status(400).send('Corpo inválido');
+    }
 
-  if (!timestampRecente(timestamp, TOLERANCIA_SEGUNDOS)) {
-    console.log('❌ Timestamp ausente ou expirado. Webhook rejeitado.');
-    return res.status(401).send('Requisição expirada');
-  }
+    // 1. Validação específica de cada provedor
+    const erro = provedor.verificar(req, segredo);
+    if (erro) {
+      console.log(`❌ [${provedor.nome}] ${erro}. Webhook rejeitado.`);
+      return res.status(401).send(erro);
+    }
 
-  const conteudo = montarConteudoAssinado(timestamp, req.body);
-  if (!assinaturaValida(conteudo, assinatura, SEGREDO)) {
-    console.log('❌ Assinatura inválida. Webhook rejeitado.');
-    return res.status(401).send('Assinatura inválida');
-  }
+    // 2. Só depois de validar, lê o JSON
+    let evento;
+    try {
+      evento = JSON.parse(req.body.toString('utf8'));
+    } catch {
+      return res.status(400).send('JSON inválido');
+    }
 
-  let evento;
-  try {
-    evento = JSON.parse(req.body.toString('utf8'));
-  } catch {
-    return res.status(400).send('JSON inválido');
-  }
+    // 3. Idempotência
+    const id = provedor.idDoEvento(req, evento);
+    if (!id) {
+      return res.status(400).send('Evento sem id');
+    }
 
-  if (!evento || !evento.id) {
-    return res.status(400).send('Evento sem id');
-  }
+    const chave = `${provedor.nome}:${id}`;
+    if (eventosProcessados.has(chave)) {
+      console.log(`⚠️  [${provedor.nome}] Evento duplicado ignorado: ${id}`);
+      return res.status(200).send('Já processado');
+    }
 
-  if (eventosProcessados.has(evento.id)) {
-    console.log('⚠️  Evento duplicado ignorado:', evento.id);
-    return res.status(200).send('Já processado');
-  }
+    eventosProcessados.add(chave);
+    console.log(`✅ [${provedor.nome}] Webhook autêntico processado: ${id}`);
+    res.status(200).send('Recebido');
+  };
+}
 
-  eventosProcessados.add(evento.id);
-  console.log('✅ Webhook autêntico processado:', evento);
-  res.status(200).send('Recebido');
-});
+// Aceita qualquer tipo de conteúdo e guarda o corpo bruto
+const corpoBruto = express.raw({ type: '*/*' });
+
+app.post('/webhook', corpoBruto, criarRota(provedores[0]));
+app.post('/webhook/github', corpoBruto, criarRota(provedores[1]));
+app.post('/webhook/stripe', corpoBruto, criarRota(provedores[2]));
+app.post('/webhook/hotmart', corpoBruto, criarRota(provedores[3]));
 
 app.listen(PORTA, () => {
   console.log(`Servidor rodando em http://localhost:${PORTA}`);
