@@ -1,5 +1,3 @@
-// Simula os webhooks do GitHub, do Stripe e da Hotmart
-// Uso: node scripts/simular-provedor.js <github|stripe|hotmart> [valido|falso]
 require('dotenv').config({ quiet: true });
 const crypto = require('crypto');
 const { gerarAssinatura, montarConteudoAssinado } = require('../src/assinatura');
@@ -7,7 +5,6 @@ const { gerarAssinatura, montarConteudoAssinado } = require('../src/assinatura')
 const provedor = process.argv[2];
 const modo = process.argv[3] || 'valido';
 
-// Num ataque, o hacker não conhece o segredo verdadeiro
 function segredo(variavel) {
   return modo === 'falso' ? 'segredo_do_hacker' : process.env[variavel];
 }

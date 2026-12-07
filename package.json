@@ -2,9 +2,10 @@
   "name": "webhook-signature-service",
   "version": "1.0.0",
   "description": "Serviço de webhook com validação de assinatura HMAC-SHA256.",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node src/server.js",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
