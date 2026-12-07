@@ -207,7 +207,3 @@ Testado com webhooks reais do GitHub usando o [ngrok](https://ngrok.com) para ex
 ## 🛠️ Tecnologias
 
 Node.js · Express · módulo nativo `crypto` · dotenv · ngrok
-
-## 📄 Licença
-
-MIT. Veja o arquivo [LICENSE](LICENSE).
