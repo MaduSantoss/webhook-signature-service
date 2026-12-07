@@ -3,6 +3,7 @@ const {
   montarConteudoAssinado,
   compararSeguro,
   timestampRecente,
+  TOLERANCIA_SEGUNDOS,
 } = require('../assinatura');
 
 function lerCabecalho(cabecalho) {
@@ -23,7 +24,7 @@ module.exports = {
 
   verificar(req, segredo) {
     const { t, v1 } = lerCabecalho(req.get('stripe-signature'));
-    if (!timestampRecente(t, 300)) return 'Requisição expirada';
+    if (!timestampRecente(t, TOLERANCIA_SEGUNDOS)) return 'Requisição expirada';
 
     const esperada = gerarAssinatura(montarConteudoAssinado(t, req.body), segredo);
 

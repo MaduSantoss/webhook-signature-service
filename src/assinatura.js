@@ -1,4 +1,6 @@
-const crypto = require('crypto');
+const crypto = require('node:crypto');
+
+const TOLERANCIA_SEGUNDOS = 300;
 
 function gerarAssinatura(conteudo, segredo) {
   return crypto.createHmac('sha256', segredo).update(conteudo).digest('hex');
@@ -14,7 +16,8 @@ function compararSeguro(esperado, recebido) {
   const a = Buffer.from(esperado, 'utf8');
   const b = Buffer.from(recebido, 'utf8');
   if (a.length !== b.length) return false;
-
+  
+  // Tempo constante: evita timing attack (o === para na primeira diferença)
   return crypto.timingSafeEqual(a, b);
 }
 
@@ -26,4 +29,10 @@ function timestampRecente(timestamp, toleranciaSegundos) {
   return Math.abs(agora - enviadoEm) <= toleranciaSegundos;
 }
 
-module.exports = { gerarAssinatura, montarConteudoAssinado, compararSeguro, timestampRecente };
+module.exports = {
+  gerarAssinatura,
+  montarConteudoAssinado,
+  compararSeguro,
+  timestampRecente,
+  TOLERANCIA_SEGUNDOS,
+};

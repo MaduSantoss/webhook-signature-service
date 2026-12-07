@@ -47,6 +47,7 @@ function criarApp() {
       const chave = `${provedor.nome}:${id}`;
       if (eventosProcessados.has(chave)) {
         console.log(`⚠️  [${provedor.nome}] Evento duplicado ignorado: ${id}`);
+        // 200 (e não erro), para o provedor parar de reenviar
         return res.status(200).send('Já processado');
       }
 
@@ -56,6 +57,7 @@ function criarApp() {
     };
   }
 
+  // Corpo bruto: a assinatura é calculada sobre os bytes exatos recebidos
   const corpoBruto = express.raw({ type: '*/*' });
 
   app.post('/webhook', corpoBruto, criarRota(provedores.proprio));

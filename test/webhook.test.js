@@ -10,7 +10,6 @@ process.env.HOTMART_HOTTOK = 'hottok_teste';
 const { criarApp } = require('../src/app');
 const { gerarAssinatura, montarConteudoAssinado } = require('../src/assinatura');
 
-
 console.log = () => {};
 
 let servidor;
@@ -25,7 +24,6 @@ beforeEach(async () => {
 afterEach(() => {
   servidor.close();
 });
-
 
 function agora() {
   return Math.floor(Date.now() / 1000);
@@ -50,7 +48,6 @@ function cabecalhosProprio(corpo, { timestamp = agora(), segredo = process.env.W
     'x-signature': gerarAssinatura(montarConteudoAssinado(timestamp, corpo), segredo),
   };
 }
-
 
 test('proprio: aceita mensagem válida', async () => {
   const corpo = novoEvento();
@@ -114,7 +111,6 @@ test('proprio: rejeita evento sem id', async () => {
   assert.strictEqual(r.status, 400);
 });
 
-
 function cabecalhosGithub(corpo, segredo = process.env.GITHUB_WEBHOOK_SECRET, entrega = crypto.randomUUID()) {
   return {
     'X-GitHub-Delivery': entrega,
@@ -142,7 +138,6 @@ test('github: reentrega com o mesmo X-GitHub-Delivery é ignorada', async () => 
   assert.strictEqual(r.texto, 'Já processado');
 });
 
-
 function cabecalhoStripe(corpo, { t = agora(), segredo = process.env.STRIPE_WEBHOOK_SECRET } = {}) {
   const v1 = gerarAssinatura(montarConteudoAssinado(t, corpo), segredo);
   return { 'Stripe-Signature': `t=${t},v1=${v1}` };
@@ -166,7 +161,6 @@ test('stripe: rejeita webhook expirado', async () => {
   assert.strictEqual(r.status, 401);
   assert.strictEqual(r.texto, 'Requisição expirada');
 });
-
 
 test('hotmart: aceita hottok correto', async () => {
   const r = await enviar('/webhook/hotmart', novoEvento(), { 'X-HOTMART-HOTTOK': process.env.HOTMART_HOTTOK });
