@@ -1,5 +1,5 @@
 require('dotenv').config({ quiet: true });
-const crypto = require('crypto');
+const crypto = require('node:crypto');
 const { gerarAssinatura, montarConteudoAssinado } = require('../src/assinatura');
 
 const modo = process.argv[2] || 'valido';

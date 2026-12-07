@@ -1,3 +1,4 @@
+// A Hotmart não usa HMAC: envia um token fixo no cabeçalho X-HOTMART-HOTTOK
 const { compararSeguro } = require('../assinatura');
 
 module.exports = {

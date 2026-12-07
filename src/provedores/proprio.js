@@ -3,6 +3,7 @@ const {
   montarConteudoAssinado,
   compararSeguro,
   timestampRecente,
+  TOLERANCIA_SEGUNDOS,
 } = require('../assinatura');
 
 module.exports = {
@@ -11,7 +12,7 @@ module.exports = {
 
   verificar(req, segredo) {
     const timestamp = req.get('x-timestamp');
-    if (!timestampRecente(timestamp, 300)) return 'Requisição expirada';
+    if (!timestampRecente(timestamp, TOLERANCIA_SEGUNDOS)) return 'Requisição expirada';
 
     const esperada = gerarAssinatura(montarConteudoAssinado(timestamp, req.body), segredo);
     if (!compararSeguro(esperada, req.get('x-signature'))) return 'Assinatura inválida';
