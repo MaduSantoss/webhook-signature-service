@@ -1,6 +1,3 @@
-// GitHub
-// Cabeçalho: X-Hub-Signature-256: sha256=<HMAC do corpo em hexadecimal>
-// Não tem timestamp. O id da entrega vem no cabeçalho X-GitHub-Delivery.
 const { gerarAssinatura, compararSeguro } = require('../assinatura');
 
 module.exports = {

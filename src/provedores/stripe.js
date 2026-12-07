@@ -1,6 +1,3 @@
-// Stripe
-// Cabeçalho: Stripe-Signature: t=<timestamp>,v1=<HMAC de "timestamp.corpo">
-// É o mesmo esquema que você construiu no passo 5!
 const {
   gerarAssinatura,
   montarConteudoAssinado,
@@ -8,7 +5,6 @@ const {
   timestampRecente,
 } = require('../assinatura');
 
-// Transforma "t=123,v1=abc,v0=xyz" em { t: '123', v1: ['abc'] }
 function lerCabecalho(cabecalho) {
   const partes = { t: null, v1: [] };
 
@@ -31,7 +27,6 @@ module.exports = {
 
     const esperada = gerarAssinatura(montarConteudoAssinado(t, req.body), segredo);
 
-    // O Stripe pode mandar mais de um v1 (quando você troca a chave)
     const algumaBate = v1.some((assinatura) => compararSeguro(esperada, assinatura));
     if (!algumaBate) return 'Assinatura inválida';
 

@@ -1,6 +1,3 @@
-// Hotmart
-// Cabeçalho: X-HOTMART-HOTTOK: <token fixo da sua conta>
-// Atenção: a Hotmart NÃO usa HMAC. Ela envia o próprio token secreto.
 const { compararSeguro } = require('../assinatura');
 
 module.exports = {
