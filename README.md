@@ -1,9 +1,7 @@
 # webhook-signature-service
-# webhook-signature-service
 
 ![Testes](https://github.com/MaduSantoss/webhook-signature-service/actions/workflows/testes.yml/badge.svg)
 
-Serviço em Node.js que recebe webhooks...
 Serviço em Node.js que recebe webhooks do **GitHub**, do **Stripe** e da **Hotmart** e valida a autenticidade de cada mensagem antes de processá-la.
 
 ## Funcionalidades
