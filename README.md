@@ -45,6 +45,7 @@ O servidor sobe em `http://localhost:3000`.
 
 | Método | Rota | Validação |
 |---|---|---|
+| GET |  `/health` | Nenhuma (verifica se o servidor está no ar) |
 | POST | `/webhook` | `x-signature` + `x-timestamp` (rota de teste) |
 | POST | `/webhook/github` | `X-Hub-Signature-256` |
 | POST | `/webhook/stripe` | `Stripe-Signature` |
@@ -65,7 +66,7 @@ O servidor sobe em `http://localhost:3000`.
 npm test
 ```
 
-21 testes automatizados cobrem assinaturas válidas e falsas, mensagens adulteradas, replay attack, eventos duplicados e o formato de cada provedor.
+22 testes automatizados cobrem assinaturas válidas e falsas, mensagens adulteradas, replay attack, eventos duplicados e o formato de cada provedor.
 
 Para testes manuais, com o servidor rodando:
 
