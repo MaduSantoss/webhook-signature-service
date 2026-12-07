@@ -15,6 +15,9 @@ function chavesFaltando() {
 
 function criarApp() {
   const app = express();
+  app.get('/health', (req, res) => {
+    res.json({ status: 'ok' });
+  });
 
   const eventosProcessados = new Set();
 

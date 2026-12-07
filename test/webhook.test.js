@@ -172,3 +172,9 @@ test('hotmart: rejeita hottok errado', async () => {
   assert.strictEqual(r.status, 401);
   assert.strictEqual(r.texto, 'Hottok inválido');
 });
+
+test('health: responde que o servidor está no ar', async () => {
+  const resposta = await fetch(url + '/health');
+  assert.strictEqual(resposta.status, 200);
+  assert.deepStrictEqual(await resposta.json(), { status: 'ok' });
+});
