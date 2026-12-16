@@ -2,6 +2,8 @@
 
 ![Testes](https://github.com/MaduSantoss/webhook-signature-service/actions/workflows/testes.yml/badge.svg)
 
+**Demo:** [webhook-signature-service.onrender.com/health](https://webhook-signature-service.onrender.com/health)
+
 Serviço em Node.js que recebe webhooks do **GitHub**, do **Stripe** e da **Hotmart** e valida a autenticidade de cada mensagem antes de processá-la.
 
 ## Funcionalidades
@@ -47,7 +49,7 @@ O servidor sobe em `http://localhost:3000`.
 
 | Método | Rota | Validação |
 |---|---|---|
-| GET |  `/health` | Nenhuma (verifica se o servidor está no ar) |
+| GET | `/health` | Nenhuma (verifica se o servidor está no ar) |
 | POST | `/webhook` | `x-signature` + `x-timestamp` (rota de teste) |
 | POST | `/webhook/github` | `X-Hub-Signature-256` |
 | POST | `/webhook/stripe` | `Stripe-Signature` |
@@ -91,8 +93,16 @@ scripts/             # simulação de webhooks
 test/                # testes automatizados
 ```
 
+## Deploy
+
+Hospedado no [Render](https://render.com) (plano gratuito), com deploy automático a cada push na `main` e health check em `/health`.
+
+Limitações do plano gratuito:
+
+- O servidor "dorme" após 15 minutos sem uso e leva cerca de 1 minuto para acordar. O primeiro webhook depois desse intervalo pode expirar e precisar ser reenviado.
+- O disco é efêmero: o banco SQLite é apagado quando o servidor reinicia. Em produção, a idempotência usaria um banco gerenciado, como o PostgreSQL.
+
 ## Próximos passos
 
-- Persistir os ids processados em banco de dados
-- Deploy em produção
+- Banco de dados gerenciado (PostgreSQL) para a idempotência em produção
 - Processamento assíncrono com fila
