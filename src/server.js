@@ -1,7 +1,9 @@
 require('dotenv').config({ quiet: true });
 const { criarApp, chavesFaltando } = require('./app');
+const { abrirBanco } = require('./banco');
 
 const PORTA = process.env.PORT || 3000;
+const CAMINHO_BANCO = process.env.DATABASE_PATH || 'webhooks.db';
 
 const faltando = chavesFaltando();
 if (faltando.length > 0) {
@@ -9,6 +11,8 @@ if (faltando.length > 0) {
   process.exit(1);
 }
 
-criarApp().listen(PORTA, () => {
+const banco = abrirBanco(CAMINHO_BANCO);
+
+criarApp({ banco }).listen(PORTA, () => {
   console.log(`Servidor rodando em http://localhost:${PORTA}`);
 });
