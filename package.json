@@ -4,7 +4,7 @@
   "description": "Serviço de webhook com validação de assinatura HMAC-SHA256.",
   "main": "src/server.js",
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.13 <27"
   },
   "scripts": {
     "start": "node src/server.js",
