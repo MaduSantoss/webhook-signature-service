@@ -13,13 +13,11 @@ function chavesFaltando() {
     .filter((variavel) => !process.env[variavel]);
 }
 
-function criarApp() {
+function criarApp({ banco }) {
   const app = express();
   app.get('/health', (req, res) => {
     res.json({ status: 'ok' });
   });
-
-  const eventosProcessados = new Set();
 
   function criarRota(provedor) {
     return (req, res) => {
@@ -47,14 +45,12 @@ function criarApp() {
         return res.status(400).send('Evento sem id');
       }
 
-      const chave = `${provedor.nome}:${id}`;
-      if (eventosProcessados.has(chave)) {
+            const eventoNovo = banco.registrarEvento(provedor.nome, id);
+      if (!eventoNovo) {
         console.log(`⚠️  [${provedor.nome}] Evento duplicado ignorado: ${id}`);
-        // 200 (e não erro), para o provedor parar de reenviar
         return res.status(200).send('Já processado');
       }
 
-      eventosProcessados.add(chave);
       console.log(`✅ [${provedor.nome}] Webhook autêntico processado: ${id}`);
       res.status(200).send('Recebido');
     };

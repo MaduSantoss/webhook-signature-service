@@ -9,13 +9,14 @@ Serviço em Node.js que recebe webhooks do **GitHub**, do **Stripe** e da **Hotm
 - Validação de assinatura **HMAC-SHA256**
 - Comparação em tempo constante (proteção contra *timing attack*)
 - Proteção contra *replay attack* com timestamp (tolerância de 5 minutos)
-- Idempotência: eventos repetidos são ignorados
+- Idempotência com SQLite: eventos repetidos são ignorados, mesmo após reiniciar o servidor
 - Suporte ao formato real de cada provedor
 
 ## Tecnologias
 
-- Node.js 20+
+- Node.js 22.13+
 - Express
+- SQLite (`node:sqlite`, nativo do Node)
 - `node:crypto`
 - `node:test`
 - dotenv
@@ -40,6 +41,7 @@ O servidor sobe em `http://localhost:3000`.
 | `GITHUB_WEBHOOK_SECRET` | Secret do webhook do GitHub |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret do Stripe |
 | `HOTMART_HOTTOK` | Hottok de verificação da Hotmart |
+| `DATABASE_PATH` | Opcional. Caminho do banco (padrão: `webhooks.db`) |
 
 ## Endpoints
 
@@ -66,13 +68,14 @@ O servidor sobe em `http://localhost:3000`.
 npm test
 ```
 
-22 testes automatizados cobrem assinaturas válidas e falsas, mensagens adulteradas, replay attack, eventos duplicados e o formato de cada provedor.
+25 testes automatizados cobrem assinaturas válidas e falsas, mensagens adulteradas, replay attack, eventos duplicados e o formato de cada provedor.
 
 Para testes manuais, com o servidor rodando:
 
 ```bash
 node scripts/enviar-webhook.js <valido|adulterado|chave-errada|sem-assinatura|replay|timestamp-alterado|duplicado>
 node scripts/simular-provedor.js <github|stripe|hotmart> <valido|falso>
+node scripts/listar-eventos.js
 ```
 
 ## Estrutura
@@ -82,6 +85,7 @@ src/
 ├── server.js        # inicialização
 ├── app.js           # rotas e fluxo de validação
 ├── assinatura.js    # funções de segurança
+├── banco.js         # banco SQLite para a idempotência
 └── provedores/      # validação específica de cada provedor
 scripts/             # simulação de webhooks
 test/                # testes automatizados

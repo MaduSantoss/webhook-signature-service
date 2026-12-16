@@ -8,6 +8,7 @@ process.env.STRIPE_WEBHOOK_SECRET = 'segredo_stripe_teste';
 process.env.HOTMART_HOTTOK = 'hottok_teste';
 
 const { criarApp } = require('../src/app');
+const { abrirBanco } = require('../src/banco');
 const { gerarAssinatura, montarConteudoAssinado } = require('../src/assinatura');
 
 console.log = () => {};
@@ -16,7 +17,7 @@ let servidor;
 let url;
 
 beforeEach(async () => {
-  servidor = criarApp().listen(0);
+  servidor = criarApp({ banco: abrirBanco(':memory:') }).listen(0);;
   await new Promise((resolve) => servidor.once('listening', resolve));
   url = `http://localhost:${servidor.address().port}`;
 });
